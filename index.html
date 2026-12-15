@@ -1,294 +1,61 @@
-
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Growing Landing — Проекты</title>
-  <script src="./script.js" defer></script>
 
-  <style>
-    :root {
-      --ink: #202235;
-      --muted: #737588;
-      --accent: #7455e8;
-      --accent-dark: #5b3ad7;
-      --lavender: #f2efff;
-      --border: #e9e9f1;
-      --radius: 1.25rem;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      color: var(--ink);
-      font-family: "DM Sans", Arial, sans-serif;
-      background: #fff;
-    }
-
-    .container {
-      width: min(100% - 3rem, 72rem);
-      margin-inline: auto;
-    }
-
-    .section { padding-block: 5rem; }
-
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 2rem;
-      margin-bottom: 2.5rem;
-    }
-
-    .section-label {
-      margin: 0 0 1rem;
-      color: var(--accent);
-      font-size: .77rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .12em;
-    }
-
-    .section h2 {
-      margin: 0;
-      font-size: clamp(2.2rem, 4vw, 3.45rem);
-      letter-spacing: -.05em;
-      line-height: 1.12;
-    }
-
-    .section h2 em { font-style: normal; color: var(--accent); }
-
-    .section-intro {
-      max-width: 22rem;
-      margin: 0;
-      color: var(--muted);
-      line-height: 1.8;
-      font-size: .95rem;
-    }
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      border: 0;
-      border-radius: .72rem;
-      padding: 1rem 1.4rem;
-      font: inherit;
-      font-weight: 800;
-      font-size: .9rem;
-      cursor: pointer;
-    }
-
-    .button-primary { background: var(--accent); color: #fff; }
-    .button-primary:hover { background: var(--accent-dark); }
-
-    .hidden { display: none !important; }
-
-    /* ---------- Панель управления ---------- */
-    .projects-toolbar {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .categories { display: flex; flex-wrap: wrap; gap: .55rem; }
-
-    .category {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      border-radius: 10rem;
-      padding: .7rem 1rem;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .category:hover { border-color: var(--accent); color: var(--accent); }
-
-    .category.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .projects-controls { display: flex; flex-wrap: wrap; gap: 1rem; }
-
-    .control {
-      display: flex;
-      flex-direction: column;
-      gap: .35rem;
-      color: var(--muted);
-      font-size: .75rem;
-      font-weight: 700;
-    }
-
-    .control select {
-      min-width: 13rem;
-      border: 1px solid var(--border);
-      border-radius: .7rem;
-      padding: .85rem 1rem;
-      background: #fafaff;
-      color: var(--ink);
-      font: inherit;
-      font-size: .9rem;
-    }
-
-    .results-count { margin: 0 0 1.25rem; color: var(--muted); font-size: .85rem; }
-    .results-count span { color: var(--accent); font-weight: 800; }
-
-    /* ---------- Карточки ---------- */
-    .projects-list {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.2rem;
-    }
-
-    .project-card {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: #fff;
-    }
-
-    .project-card__image {
-      display: block;
-      width: 100%;
-      height: 14rem;
-      object-fit: cover;
-      background: #e8dfff;
-    }
-
-    .project-card__title { margin: 1.4rem 1.5rem .4rem; font-size: 1.25rem; }
-
-    .project-card__desc {
-      margin: 0 1.5rem 1rem;
-      color: var(--muted);
-      font-size: .9rem;
-      line-height: 1.6;
-    }
-
-    .project-card__techs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .5rem;
-      margin: 0 1.5rem 1.2rem;
-    }
-
-    .tech-tag {
-      border: 1px solid #ded7ff;
-      background: var(--lavender);
-      color: #6553aa;
-      padding: .35rem .75rem;
-      border-radius: 2rem;
-      font-size: .75rem;
-      font-weight: 800;
-    }
-
-    .project-card__meta {
-      display: flex;
-      justify-content: space-between;
-      margin: auto 1.5rem 1.4rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-      font-size: .85rem;
-    }
-
-    .project-card__rating { color: #e8a23b; font-weight: 800; }
-    .project-card__year { color: var(--muted); font-weight: 700; }
-
-    /* ---------- Empty State ---------- */
-    .empty-state {
-      padding: 3rem 1.5rem;
-      border: 2px dashed #ded7ff;
-      border-radius: var(--radius);
-      background: #faf9ff;
-      text-align: center;
-    }
-
-    .empty-state h3 { margin: 0 0 .5rem; font-size: 1.3rem; }
-    .empty-state p { margin: 0; color: var(--muted); }
-
-    .projects-more { display: flex; justify-content: center; margin-top: 2rem; }
-
-    /* ---------- Адаптивность ---------- */
-    @media (max-width: 48rem) {
-      .section-heading { display: block; }
-      .section-intro { margin-top: 1.2rem; }
-      .projects-list { grid-template-columns: 1fr; }
-      .projects-toolbar { align-items: stretch; }
-      .projects-controls, .control, .control select { width: 100%; }
-    }
-  </style>
-</head>
-
-<body>
-  <section class="section container" id="projects">
-
-    <div class="section-heading">
-      <div>
-        <p class="section-label">03 / Портфолио</p>
-        <h2>Избранные <em>проекты.</em></h2>
-      </div>
-      <p class="section-intro">Фильтруйте проекты по категории и технологии, сортируйте их и подгружайте кнопкой «Показать ещё».</p>
+<div class="search-field">
+    <label for="project-search">Поиск</label>
+    <div class="search-row">
+        <input id="project-search" type="search" placeholder="Название или технология">
+        <button type="button" id="search-clear" class="search-clear">Очистить</button>
     </div>
+</div>
 
-    <div class="projects-toolbar">
-      <div class="categories">
-        <button type="button" class="category active" data-category="all">Все</button>
-        <button type="button" class="category" data-category="landing">Лендинги</button>
-        <button type="button" class="category" data-category="shop">Магазины</button>
-        <button type="button" class="category" data-category="app">Приложения</button>
-      </div>
 
-      <div class="projects-controls">
-        <label class="control" for="tech">
-          <span>Технология</span>
-          <select id="tech">
-            <option value="all">Все технологии</option>
-            <option value="HTML">HTML</option>
-            <option value="CSS">CSS</option>
-            <option value="JavaScript">JavaScript</option>
-            <option value="React">React</option>
-          </select>
-        </label>
+<!-- 2) КАРТОЧКИ УСЛУГ (раздел #services).
+     Перед <span class="card-arrow"> добавь кнопку. data-service = value в select. -->
+<article class="service-card"><span class="service-icon">◈</span><span class="card-number">01</span>
+    <h3>Лендинги</h3>
+    <p>Современные одностраничные сайты с понятной структурой.</p>
+    <button type="button" class="order-btn" data-service="landing">Заказать</button>
+    <span class="card-arrow">↗</span>
+</article>
+<!-- 02: data-service="responsive"   03: data-service="interactive" -->
 
-        <label class="control" for="sort">
-          <span>Сортировка</span>
-          <select id="sort">
-            <option value="default">По умолчанию</option>
-            <option value="name-asc">Название А → Я</option>
-            <option value="name-desc">Название Я → А</option>
-            <option value="rating-desc">Рейтинг: высокий → низкий</option>
-            <option value="year-desc">Год: новые → старые</option>
-          </select>
-        </label>
-      </div>
-    </div>
 
-    <p class="results-count">
-      Найдено: <span id="count">0</span> из <span id="total">0</span>
-      · Показано: <span id="visible">0</span>
-    </p>
+<!-- 3) ФОРМА (раздел #contact).
+     Замени весь старый <form class="contact-form" id="contact-form"> ... </form> на этот.
+     Заодно убери «Пока кнопка отключена…» и атрибут disabled у кнопки. -->
+<form class="contact-form" id="contact-form" novalidate>
+    <label for="name">Ваше имя</label>
+    <input id="name" name="name" type="text" placeholder="Как вас зовут?" autocomplete="name" required>
+    <small class="field-error" id="name-error" aria-live="polite"></small>
 
-    <div id="projects-list" class="projects-list"></div>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" placeholder="example@mail.com" autocomplete="email" required>
+    <small class="field-error" id="email-error" aria-live="polite"></small>
 
-    <div id="empty-state" class="empty-state hidden">
-      <h3>Проекты не найдены</h3>
-      <p>Попробуйте изменить категорию или технологию.</p>
-    </div>
+    <label for="phone">Телефон (+996)</label>
+    <input id="phone" name="phone" type="tel" placeholder="+996 (700) 123-456" autocomplete="tel" required>
+    <small class="field-error" id="phone-error" aria-live="polite"></small>
 
-    <div class="projects-more">
-      <button type="button" id="show-more" class="button button-primary">Показать ещё +</button>
-    </div>
-  </section>
-  </body>
+    <label for="service">Услуга</label>
+    <select id="service" name="service" required>
+        <option value="">Выберите услугу</option>
+        <option value="landing">Лендинги</option>
+        <option value="responsive">Адаптивная вёрстка</option>
+        <option value="interactive">Интерактивность</option>
+    </select>
+    <small class="field-error" id="service-error" aria-live="polite"></small>
 
+    <label for="message">Сообщение</label>
+    <textarea id="message" name="message" rows="4" maxlength="500" placeholder="Расскажите о проекте" required></textarea>
+    <div class="char-counter"><span id="message-count">0</span> / 500</div>
+    <small class="field-error" id="message-error" aria-live="polite"></small>
+
+    <label class="checkbox-field" for="agree">
+        <input id="agree" name="agree" type="checkbox" required>
+        Я согласен(на) с условиями
+    </label>
+    <small class="field-error" id="agree-error" aria-live="polite"></small>
+
+    <button class="button button-primary" type="submit">Отправить сообщение ↗</button>
+    <p class="form-success" id="form-success" role="status"></p>
+</form>

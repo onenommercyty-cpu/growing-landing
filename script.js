@@ -1,8 +1,7 @@
-
 /* ============ Задание 01. Массив проектов (12 штук: 4 landing, 4 shop, 4 app) ============ */
 const projects = [
   // --- landing (React нет ни в одном: так проверяем Empty State) ---
-  { id: 1,  title: "Travel Landing",   description: "Лендинг туристического сервиса.",       category: "landing", technologies: ["HTML", "CSS"],                       rating: 5, year: 2024, image: "https://images.pexels.com/photos/4698019/pexels-photo-4698019.jpeg?auto=compress&amp;cs=tinysrgb&amp;h=627&amp;fit=crop&amp;w=1200"},
+  { id: 1,  title: "Travel Landing",   description: "Лендинг туристического сервиса.",       category: "landing", technologies: ["HTML", "CSS"],                       rating: 5, year: 2024, image: "https://images.pexels.com/photos/4698019/pexels-photo-4698019.jpeg?auto=compress&cs=tinysrgb&h=627&fit=crop&w=1200"},
   { id: 2,  title: "Coffee House",     description: "Одностраничный сайт кофейни.",          category: "landing", technologies: ["HTML", "CSS", "JavaScript"],         rating: 4, year: 2023, image: "https://img.magnific.com/premium-photo/cafe-emblem-coffee-symbol-cafe-branding_1029473-198837.jpg?semt=ais_hybrid" },
   { id: 3,  title: "Fitness Promo",    description: "Промо-страница фитнес-клуба.",          category: "landing", technologies: ["HTML", "CSS"],                       rating: 3, year: 2022, image: "https://motionarray.imgix.net/preview-248832-ZX2emguezl-high_0016.jpg?w=660&q=60&fit=max&auto=format" },
   { id: 4,  title: "Growing Landing",  description: "Лендинг для продвижения продукта.",     category: "landing", technologies: ["HTML", "CSS", "JavaScript"],         rating: 5, year: 2025, image: "https://i.ytimg.com/vi/DZTq3bIMG-A/maxresdefault.jpg" },
@@ -10,7 +9,7 @@ const projects = [
   // --- shop ---
   { id: 5,  title: "Smart Shop",       description: "Интернет-магазин с корзиной.",          category: "shop",    technologies: ["HTML", "CSS", "JavaScript"],         rating: 4, year: 2025, image: "https://play-lh.googleusercontent.com/bOJIPcEMv6AJkopT3dwx2fMF3-l4ZeJYwMBXJ6LfY7Ip_bWILYfMCtoSO_a0iiu5ylI" },
   { id: 6,  title: "Book Store",       description: "Магазин книг с каталогом.",             category: "shop",    technologies: ["HTML", "CSS"],                       rating: 3, year: 2023, image: "https://thumbs.dreamstime.com/b/book-store-logo-icon-isolated-black-background-simple-vector-logo-book-store-logo-icon-isolated-black-background-417804390.jpg" },
-  { id: 7,  title: "Sneaker Market",   description: "Магазин кроссовок с фильтрами.",        category: "shop",    technologies: ["HTML", "CSS", "JavaScript", "React"], rating: 5, year: 2026, image: "https://i.ytimg.com/vi/KwClE_zAuOA/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDwgXyhyMA8=&amp;rs=AOn4CLB_wDIW2OfIUsswF78bzupvhL5UWQ" },
+  { id: 7,  title: "Sneaker Market",   description: "Магазин кроссовок с фильтрами.",        category: "shop",    technologies: ["HTML", "CSS", "JavaScript", "React"], rating: 5, year: 2026, image: "https://i.ytimg.com/vi/KwClE_zAuOA/maxresdefault.jpg?sqp=-oaymwEmCIAKENAF8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGDwgXyhyMA8=&rs=AOn4CLB_wDIW2OfIUsswF78bzupvhL5UWQ" },
   { id: 8,  title: "Flower Shop",      description: "Доставка цветов.",                      category: "shop",    technologies: ["HTML", "CSS"],                       rating: 2, year: 2022, image: "https://static.tildacdn.info/tild6235-3337-4530-b765-306531346566/photo.png" },
 
   // --- app ---
@@ -53,6 +52,7 @@ let category = "all";
 let technology = "all";
 let sortBy = "default";
 let limit = LIMIT_STEP;
+let query = "";                       // ЛАБ 13 (задание 05): текст поиска
 
 /* ============ Ссылки на элементы ============ */
 const projectsList = document.getElementById("projects-list");
@@ -64,6 +64,8 @@ const totalEl = document.getElementById("total");
 const visibleEl = document.getElementById("visible");
 const emptyState = document.getElementById("empty-state");
 const showMoreBtn = document.getElementById("show-more");
+const searchInput = document.getElementById("project-search");   // ЛАБ 13
+const searchClear = document.getElementById("search-clear");     // ЛАБ 13
 
 /* ============ Задание 07. Создание одной карточки ============ */
 function createProjectCard(project) {
@@ -187,9 +189,20 @@ function updateEmptyState(list) {
   showMoreBtn.classList.toggle("hidden", limit >= list.length);
 }
 
-/* ============ Задание 15. Единое обновление ============ */
+/* ============ ЛАБ 13. Задания 03–04. Поиск (title + description + technologies) ============ */
+function searchProjects(projects, query = "") {
+  query = query.trim().toLowerCase();
+  return projects.filter(project =>
+    project.title.toLowerCase().includes(query) ||
+    project.description.toLowerCase().includes(query) ||
+    project.technologies.some(tech => tech.toLowerCase().includes(query))
+  ); // пустой запрос: includes("") всегда true, вернутся все проекты
+}
+
+/* ============ Задание 15 (лаб.12) + ЛАБ 13 задание 05. Единое обновление ============ */
 function updateProjects() {
-  let result = filterProjects(projects, category);   // 1. категория
+  let result = searchProjects(projects, query);      // 0. поиск (ЛАБ 13)
+  result = filterProjects(result, category);         // 1. категория
   result = filterByTechnology(result, technology);   // 2. технология
   result = sortProjects(result, sortBy);             // 3. сортировка
 
@@ -235,5 +248,178 @@ sortSelect.addEventListener("change", () => {
 // Показать ещё (задание 13)
 showMoreBtn.addEventListener("click", showMore);
 
+// ЛАБ 13, задание 02: поиск при вводе
+searchInput.addEventListener("input", () => {
+  query = searchInput.value;
+  limit = LIMIT_STEP;                // при новом запросе сбрасываем лимит
+  updateProjects();
+});
+
+// ЛАБ 13, задание 02: кнопка «Очистить»
+searchClear.addEventListener("click", () => {
+  searchInput.value = "";
+  query = "";
+  limit = LIMIT_STEP;
+  updateProjects();                  // обновляем вручную
+  searchInput.focus();
+});
+
 // Начальный вызов — после подключения событий
 updateProjects();
+
+
+/* =====================================================================
+   ЛАБ 13. ФОРМА ОБРАТНОЙ СВЯЗИ
+   ===================================================================== */
+
+/* ---------- Элементы формы ---------- */
+const form = document.querySelector("#contact-form");
+const nameInput = document.querySelector("#name");
+const nameError = document.querySelector("#name-error");
+const emailInput = document.querySelector("#email");
+const emailError = document.querySelector("#email-error");
+const phoneInput = document.querySelector("#phone");
+const phoneError = document.querySelector("#phone-error");
+const serviceSelect = document.querySelector("#service");
+const serviceError = document.querySelector("#service-error");
+const messageInput = document.querySelector("#message");
+const messageError = document.querySelector("#message-error");
+const messageCount = document.querySelector("#message-count");
+const agreeInput = document.querySelector("#agree");
+const agreeError = document.querySelector("#agree-error");
+const formSuccess = document.querySelector("#form-success");
+
+const nameRe = /^[\p{L}]+(?:[ -][\p{L}]+)*$/u;
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phoneRe = /^\+996\d{9}$/;
+
+/* ---------- Показ результата проверки ---------- */
+function showResult(input, error, message) {
+  error.textContent = message;
+  input.classList.toggle("invalid", message !== "");
+  input.classList.toggle("valid", message === "");
+  input.setAttribute("aria-invalid", String(message !== ""));
+  return message === "";
+}
+
+/* ---------- Задания 08–10, 12: валидаторы (каждый возвращает boolean) ---------- */
+function validateName() {
+  const value = nameInput.value.trim();
+  let message = "";
+  if (value === "") message = "Введите имя";
+  else if (value.length < 2) message = "Имя минимум 2 символа";
+  else if (value.length > 50) message = "Имя не больше 50 символов";
+  else if (!nameRe.test(value)) message = "Только буквы, пробел и дефис";
+  return showResult(nameInput, nameError, message);
+}
+
+function validateEmail() {
+  const valid = emailRe.test(emailInput.value.trim());
+  return showResult(emailInput, emailError, valid ? "" : "Введите корректный email");
+}
+
+function validatePhone() {
+  const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+  const valid = phoneRe.test(phone);
+  return showResult(phoneInput, phoneError,
+    valid ? "" : "Введите номер: +996 (XXX) XXX-XXX");
+}
+
+function validateService() {
+  const valid = serviceSelect.value !== "";
+  return showResult(serviceSelect, serviceError, valid ? "" : "Выберите услугу");
+}
+
+function validateMessage() {
+  const length = messageInput.value.trim().length;
+  let message = "";
+  if (length < 10) message = "Сообщение минимум 10 символов";
+  else if (length > 500) message = "Сообщение не больше 500 символов";
+  return showResult(messageInput, messageError, message);
+}
+
+function validateAgreement() {
+  return showResult(agreeInput, agreeError,
+    agreeInput.checked ? "" : "Необходимо согласие с условиями");
+}
+
+// проверка поля при уходе из него (события blur / change)
+nameInput.addEventListener("blur", validateName);
+emailInput.addEventListener("blur", validateEmail);
+phoneInput.addEventListener("blur", validatePhone);
+serviceSelect.addEventListener("change", validateService);
+messageInput.addEventListener("blur", validateMessage);
+agreeInput.addEventListener("change", validateAgreement);
+
+/* ---------- Задание 11: маска телефона +996 (XXX) XXX-XXX ---------- */
+phoneInput.addEventListener("input", () => {
+  let digits = phoneInput.value.replace(/\D/g, "");          // 1. только цифры
+
+  // 2. убираем код страны (при вставке полного номера или из самой маски)
+  if (phoneInput.value.startsWith("+996") ||
+      (digits.length > 9 && digits.startsWith("996"))) {
+    digits = digits.slice(3);
+  }
+
+  digits = digits.slice(0, 9);                               // 3. максимум 9 цифр
+
+  // 4. собираем по частям (пустое поле остаётся пустым: очистка и Backspace работают)
+  let result = digits ? `+996 (${digits.slice(0, 3)}` : "";
+  if (digits.length > 3) result += `) ${digits.slice(3, 6)}`;
+  if (digits.length > 6) result += `-${digits.slice(6, 9)}`;
+
+  phoneInput.value = result;
+});
+
+/* ---------- Задание 12: счётчик сообщения ---------- */
+messageInput.addEventListener("input", () => {
+  const length = messageInput.value.length;
+  messageCount.textContent = length;
+  messageCount.parentElement.classList.toggle("is-limit", length >= 500);
+});
+
+/* ---------- Задания 07 и 13: отправка формы ---------- */
+function resetFormStates() {
+  form.querySelectorAll(".invalid, .valid").forEach(el => {
+    el.classList.remove("invalid", "valid");
+    el.removeAttribute("aria-invalid");
+  });
+  form.querySelectorAll(".field-error").forEach(el => {
+    el.textContent = "";
+  });
+  messageCount.textContent = "0";
+  messageCount.parentElement.classList.remove("is-limit");
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  formSuccess.textContent = "";
+
+  // вызываем ВСЕ валидаторы отдельно, чтобы все ошибки были видны сразу
+  const a = validateName(), b = validateEmail();
+  const c = validatePhone(), e = validateService();
+  const f = validateMessage(), g = validateAgreement();
+  if (!(a && b && c && e && f && g)) return;                 // при ошибке форму не очищаем
+
+  const data = Object.fromEntries(new FormData(form));
+  console.log("Данные формы:", data);                        // «отправка» без сервера
+
+  form.reset();
+  resetFormStates();
+  formSuccess.textContent = "Сообщение успешно отправлено!";
+});
+
+// когда пользователь снова начал печатать — прячем сообщение об успехе
+form.addEventListener("input", () => {
+  formSuccess.textContent = "";
+});
+
+/* ---------- Задание 14: кнопка «Заказать» -> форма ---------- */
+document.querySelectorAll(".order-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    serviceSelect.value = button.dataset.service;            // совпадает с option.value
+    validateService();
+    form.scrollIntoView({ behavior: "smooth" });
+    nameInput.focus({ preventScroll: true });
+  });
+});
